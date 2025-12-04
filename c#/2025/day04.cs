@@ -16,33 +16,32 @@ public class Day04
     {
         var grid = new Grid<int, int?>(
             Utils.ReadInput(inputfile),
-            t => ((t.Item1, t.Item2), t.Item3 is '.' ? null : t.Item3));
+            ch => ch is '.' ? null : ch);
 
 
-        return grid.Cells.Keys
-            .Count(cell => grid.GetNeighbors(cell.Item1, cell.Item2).Count() < 4);
+        return grid.Cells.Keys .Count(coord => grid.GetNeighbors(coord).Count() < 4);
     }
 
     public double Part2(string inputfile)
     {
         var grid = new Grid<int, int?>(
             Utils.ReadInput(inputfile),
-            t => ((t.Item1, t.Item2), t.Item3 is '.' ? null : t.Item3));
+            ch => ch is '.' ? null : ch);
 
 
         var count = 0;
         while (true)
         {
             var toRemove = grid.Cells.Keys
-                .Where(cell => grid.GetNeighbors(cell.Item1, cell.Item2).Count() < 4)
+                .Where(coord => grid.GetNeighbors(coord).Count() < 4)
                 .ToList();
-            
+
             if (toRemove.Count == 0)
                 return count;
-            
+
             count += toRemove.Count;
-            foreach (var cell in toRemove)
-                grid.Cells.Remove(cell);
+            foreach (var coord in toRemove)
+                grid.Cells.Remove(coord);
         }
     }
 }
