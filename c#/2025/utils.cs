@@ -7,6 +7,7 @@ public static class Utils
         var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
         var inputPath = Path.Combine(projectRoot, "inputs", filename);
         return File.ReadAllLines(inputPath)
+            .Where(line => !string.IsNullOrWhiteSpace(line))
             .Select(line => line.Trim())
             .ToArray();
     }

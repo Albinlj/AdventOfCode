@@ -11,19 +11,20 @@ public static class Day01
         Assert.Equal(6768, Part2("01.txt"));
     }
 
-    public static (int direction, int steps)[] ParseInstructions(string[] lines)
+    public static (int direction, int steps)[] ParseInstructions(string inputfile)
     {
+        var lines = Utils.ReadInputLines(inputfile);
         return lines.Select(line =>
         {
             var direction = line[0] == 'L' ? -1 : 1;
-            var steps = int.Parse(line.Substring(1));
+            var steps = int.Parse(line[1..]);
             return (direction, steps);
         }).ToArray();
     }
 
     public static int Part1(string inputfile)
     {
-        var lines = ParseLines(Utils.ReadInputLines(inputfile));
+        var lines = ParseInstructions(inputfile);
         var count = 0;
         var dial = 50;
 
@@ -38,7 +39,7 @@ public static class Day01
 
     public static int Part2(string inputfile)
     {
-        var lines = ParseLines(Utils.ReadInputLines(inputfile));
+        var lines = ParseInstructions(inputfile);
         var count = 0;
         var dial = 50;
 
