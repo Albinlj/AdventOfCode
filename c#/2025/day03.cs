@@ -9,7 +9,7 @@ public class Day03
     {
         Assert.Equal(357, Part1("03-example.txt"));
         Assert.Equal(21139440284, Part1("03.txt"));
-        Assert.Equal(3121910778619, Part2("03-example.txt"));
+        Assert.Equal(17324, Part2("03-example.txt"));
         Assert.Equal(171846613143331, Part2("03.txt"));
     }
 

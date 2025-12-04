@@ -1,0 +1,8 @@
+root = true
+
+[*.cs]
+# ReSharper/Rider: Keep method chaining on one line
+resharper_wrap_long_lines = false
+resharper_keep_line_breaks = false
+resharper_place_simple_method_on_single_line = true
+

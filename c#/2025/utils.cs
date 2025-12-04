@@ -11,5 +11,12 @@ public static class Utils
             .Select(line => line.Trim())
             .ToArray();
     }
+
+    public static string ReadInput(string fileName)
+    {
+        var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
+        var inputPath = Path.Combine(projectRoot, "inputs", fileName);
+        return File.ReadAllText(inputPath).Trim();
+    }
 }
 

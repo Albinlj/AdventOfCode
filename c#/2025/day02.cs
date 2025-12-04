@@ -29,10 +29,11 @@ public class Day02
         bool IsValidId(long id)
         {
             var str = id.ToString();
-            var mid = str.Length / 2;
-            var (firstHalf, secondHalf) = (str[..mid], str[mid..]);
-            
-            return str.Length % 2 != 0 || firstHalf != secondHalf;
+            if (str.Length % 2 != 0)
+                return true;
+            var firstHalf = str.Substring(0, str.Length / 2);
+            var secondHalf = str.Substring(str.Length / 2);
+            return firstHalf != secondHalf;
         }
 
         var ranges = ParseRanges(inputfile);
@@ -45,13 +46,23 @@ public class Day02
         {
             var str = id.ToString();
 
-            var chunkSizes = Enumerable.Range(1, str.Length / 2)
-                .Where(size => str.Length % size == 0);
+            var chunkSize = str.Length / 2;
+            while (chunkSize >= 1)
+            {
+                if (str.Length % chunkSize != 0)
+                {
+                    chunkSize--;
+                    continue;
+                }
 
-            bool HasRepeatingPattern(int size) =>
-                str.Chunk(size).Select(c => new string(c)).Distinct().Count() == 1;
+                var parts = str.Chunk(chunkSize).Select(c => string.Join("", c)).ToHashSet();
+                if (parts.Count == 1)
+                    return false;
 
-            return !chunkSizes.Any(HasRepeatingPattern);
+                chunkSize--;
+            }
+
+            return true;
         }
 
         var ranges = ParseRanges(inputfile);
