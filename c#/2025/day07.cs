@@ -12,7 +12,7 @@ public partial class Day07
         // Assert.Equal(21, Part1("07-example.txt"));
         Assert.Equal(1518, Part1("07.txt"));
         // Assert.Equal(40, Part2("07-example.txt"));
-        Assert.Equal(21, Part2("07.txt"));
+        Assert.Equal(25489586715621, Part2("07.txt"));
     }
 
 
