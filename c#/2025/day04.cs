@@ -18,6 +18,11 @@ public class Day04
             Utils.ReadInput(inputfile),
             ch => ch is '.' ? null : ch);
 
+        var myThink = grid.GetCell(4, 3);
+
+
+        var lol = grid.Cells.ToList()[^1];
+        Console.WriteLine(lol);
 
         return grid.Cells.Keys .Count(coord => grid.GetNeighbors(coord).Count() < 4);
     }

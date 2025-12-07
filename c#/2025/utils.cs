@@ -8,7 +8,6 @@ public static class Utils
         var inputPath = Path.Combine(projectRoot, "inputs", filename);
         return File.ReadAllLines(inputPath)
             .Where(line => !string.IsNullOrWhiteSpace(line))
-            .Select(line => line.Trim())
             .ToArray();
     }
 
@@ -17,6 +16,58 @@ public static class Utils
         var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
         var inputPath = Path.Combine(projectRoot, "inputs", fileName);
         return File.ReadAllText(inputPath).Trim();
+    }
+
+    public static IEnumerable<IEnumerable<T>> Transpose<T>(this IEnumerable<IEnumerable<T>> source)
+    {
+        var rows = source.Select(row => row.ToArray()).ToArray();
+        if (rows.Length == 0) yield break;
+        
+        var maxCols = rows.Max(row => row.Length);
+        for (int col = 0; col < maxCols; col++)
+        {
+            yield return Enumerable.Range(0, rows.Length)
+                .Select(row => col < rows[row].Length ? rows[row][col] : default(T)!);
+        }
+    }
+
+    public static IEnumerable<IEnumerable<T>> TransposeReversed<T>(this IEnumerable<IEnumerable<T>> source)
+    {
+        return source.Transpose().Select(row => row.ToArray()).ToArray().Reverse();
+    }
+
+    public static IEnumerable<IEnumerable<T>> Rotate90Clockwise<T>(this IEnumerable<IEnumerable<T>> source)
+    {
+        return source.Transpose().Select(row => row.Reverse());
+    }
+
+    public static IEnumerable<IEnumerable<T>> Rotate90CounterClockwise<T>(this IEnumerable<IEnumerable<T>> source)
+    {
+        return source.Select(row => row.Reverse()).Transpose();
+    }
+
+    public static IEnumerable<IEnumerable<T>> ChunkWhen<T>(this IEnumerable<T> source, Func<T, bool> predicate)
+    {
+        var chunk = new List<T>();
+        foreach (var item in source)
+        {
+            if (predicate(item))
+            {
+                if (chunk.Count > 0)
+                {
+                    yield return chunk;
+                    chunk = new List<T>();
+                }
+            }
+            else
+            {
+                chunk.Add(item);
+            }
+        }
+        if (chunk.Count > 0)
+        {
+            yield return chunk;
+        }
     }
 }
 

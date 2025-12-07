@@ -49,11 +49,11 @@ public class Grid<TCoord, TValue> : IGrid
 
     public IEnumerable<Cell<TValue>> GetNeighbors(Coord2D<TCoord> coord)
     {
-        for (int i = -1; i <= 1; i++)
-            for (int j = -1; j <= 1; j++)
+        for (int x = -1; x <= 1; x++)
+            for (int y = -1; y <= 1; y++)
             {
-                if (i == 0 && j == 0) continue;
-                var neighbor = GetCell(coord.Add(TCoord.CreateChecked(i), TCoord.CreateChecked(j)));
+                if (x == 0 && y == 0) continue;
+                var neighbor = GetCell(coord.Add(TCoord.CreateChecked(x), TCoord.CreateChecked(y)));
                 if (neighbor == null) continue;
                 yield return neighbor;
             }
