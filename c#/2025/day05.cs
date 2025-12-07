@@ -12,9 +12,7 @@ public class Day05
         Assert.Equal(344771884978261, Part2("05.txt"));
     }
 
-
-
-    public double Part1(string inputfile)
+    private (List<(long start, long end)> ranges, List<long> ingredients) ParseInput(string inputfile)
     {
         var sections = Utils.ReadInput(inputfile).Split("\n\n");
         var ranges = sections[0].Split("\n").Select(line =>
@@ -23,6 +21,13 @@ public class Day05
             return (start: nums[0], end: nums[1]);
         }).OrderBy(range => range.start);
         var ingredients = sections[1].Split("\n").Select(long.Parse);
+        return (ranges.ToList(), ingredients.ToList());
+    }
+
+
+    public double Part1(string inputfile)
+    {
+        var (ranges, ingredients) = ParseInput(inputfile);
 
         return ingredients.Count(ingredient => ranges.Any(range => ingredient >= range.start && ingredient <= range.end));
     }
@@ -31,26 +36,24 @@ public class Day05
     public double Part2(string inputfile)
     {
         var (ranges, _) = ParseInput(inputfile);
-        var start = 0;
 
-        var didMerge = false;
-        do
+        while (true)
         {
-            didMerge = false;
-            for (int i = start; i < ranges.Count - 1; i++)
+            bool merged = false;
+            for (int i = 0; i < ranges.Count - 1; i++)
             {
-                start = i;
                 var rangeA = ranges[i];
                 var rangeB = ranges[i + 1];
                 if (rangeA.end >= rangeB.start)
                 {
                     ranges[i] = (rangeA.start, Math.Max(rangeA.end, rangeB.end));
                     ranges.RemoveAt(i + 1);
-                    didMerge = true;
+                    merged = true;
                     break;
                 }
             }
-        } while (didMerge);
+            if (!merged) break;
+        }
         return ranges.Sum(range => range.end - range.start + 1);
     }
 }

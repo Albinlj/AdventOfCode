@@ -16,7 +16,7 @@ public class Day04
     {
         var grid = new Grid<int, int?>(
             Utils.ReadInput(inputfile),
-            ch => ch is '.' ? null : ch);
+            new Grid<int, int?>.Config { ValueParser = ch => ch is '.' ? null : ch });
 
         var myThink = grid.GetCell(4, 3);
 
@@ -31,7 +31,7 @@ public class Day04
     {
         var grid = new Grid<int, int?>(
             Utils.ReadInput(inputfile),
-            ch => ch is '.' ? null : ch);
+            new Grid<int, int?>.Config { ValueParser = ch => ch is '.' ? null : ch });
 
 
         var count = 0;

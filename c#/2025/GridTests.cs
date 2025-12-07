@@ -1,7 +1,7 @@
 public class GridTests
 {
     private static Grid<int, char> CreateSimpleGrid(string input) =>
-        new(input, ch => ch);
+        new(input, new Grid<int, char>.Config());
 
     [Fact]
     public void Constructor_ParsesGridCorrectly()
@@ -74,7 +74,7 @@ public class GridTests
     {
         var grid = new Grid<int, int>(
             "12\n34",
-            ch => ch - '0'
+            new Grid<int, int>.Config { ValueParser = ch => ch - '0' }
         );
 
         Assert.Equal(1, grid.GetCell(0, 0)!.Value);

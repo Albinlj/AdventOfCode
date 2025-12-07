@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Numerics;
 
@@ -9,24 +10,48 @@ public interface IGrid
 public class Grid<TCoord, TValue> : IGrid
     where TCoord : IBinaryInteger<TCoord>
 {
+    public class Config
+    {
+        public Func<char, TValue?>? ValueParser { get; init; }
+        public Func<int, int, (int x, int y)> CoordParser { get; init; } = (x, y) => (x, y);
+        public Func<TValue?, bool>? FilterFunction { get; init; }
+    }
+
+    public class Cell
+    {
+        public Grid<TCoord, TValue> Grid { get; init; }
+        public Coord2D<TCoord> Coord { get; init; }
+
+        public Cell(Grid<TCoord, TValue> grid, TValue value, Coord2D<TCoord> coord)
+        {
+            Grid = grid;
+            Value = value;
+            Coord = coord;
+        }
+
+        public TValue Value { get; init; }
+    }
+
     public int Width { get; }
     public int Height { get; }
 
-    public Dictionary<Coord2D<TCoord>, Cell<TValue>> Cells { get; init; }
+    public Dictionary<Coord2D<TCoord>, Cell> Cells { get; init; }
 
     public Grid(
         string multiLineInput,
-        Func<char, TValue?> valueParser,
-        Func<int, int, (int x, int y)>? coordParser = null
+        Config config
     )
     {
-        coordParser ??= (x, y) => (x, y);
+        var valueParser = config.ValueParser ?? (typeof(TValue) == typeof(char)
+            ? (Func<char, TValue?>)(ch => (TValue)(object)ch)
+            : throw new ArgumentException("ValueParser is required when TValue is not char"));
+
         var rawCells = multiLineInput
             .Trim()
             .Split('\n')
             .SelectMany((line, y) => line.ToCharArray().Select((ch, x) =>
             {
-                var (parsedX, parsedY) = coordParser(x, y);
+                var (parsedX, parsedY) = config.CoordParser(x, y);
                 var value = valueParser(ch);
                 return (x: parsedX, y: parsedY, value);
             }))
@@ -35,19 +60,33 @@ public class Grid<TCoord, TValue> : IGrid
         Width = rawCells.Max(c => c.x) + 1;
         Height = rawCells.Max(c => c.y) + 1;
 
+        var filter = config.FilterFunction ?? (v => v != null);
         Cells = rawCells
-            .Where(c => c.value != null)
+            .Where(c => filter(c.value))
             .ToDictionary(
                 c => new Coord2D<TCoord>(TCoord.CreateChecked(c.x), TCoord.CreateChecked(c.y)),
-                c => new Cell<TValue>(this, c.value!)
+                c => new Cell(this, c.value!, new Coord2D<TCoord>(TCoord.CreateChecked(c.x), TCoord.CreateChecked(c.y)))
             );
     }
 
-    public Cell<TValue>? GetCell(Coord2D<TCoord> coord) => Cells.GetValueOrDefault(coord);
+    public Cell? GetCell(Coord2D<TCoord> coord) => Cells.GetValueOrDefault(coord);
 
-    public Cell<TValue>? GetCell(TCoord x, TCoord y) => GetCell(new Coord2D<TCoord>(x, y));
+    public Cell? GetCell(TCoord x, TCoord y) => GetCell(new Coord2D<TCoord>(x, y));
+    
+    public bool TryGetCell(Coord2D<TCoord> coord, out Cell? cell)
+    {
+        return Cells.TryGetValue(coord, out cell);
+    }
 
-    public IEnumerable<Cell<TValue>> GetNeighbors(Coord2D<TCoord> coord)
+    public bool TryGetCell(TCoord x, TCoord y, out Cell? cell) => TryGetCell(new Coord2D<TCoord>(x, y), out cell);
+    
+    public bool HasCell(Coord2D<TCoord> coord) => Cells.ContainsKey(coord);
+    public bool HasCell(TCoord x, TCoord y) => Cells.ContainsKey(new Coord2D<TCoord>(x, y));
+
+    public Cell? GetFirstCellWithValueOrDefault(TValue value)
+        => Cells.Values.FirstOrDefault(cell => EqualityComparer<TValue>.Default.Equals(cell.Value, value));
+
+    public IEnumerable<Cell> GetNeighbors(Coord2D<TCoord> coord)
     {
         for (int x = -1; x <= 1; x++)
             for (int y = -1; y <= 1; y++)
@@ -59,7 +98,7 @@ public class Grid<TCoord, TValue> : IGrid
             }
     }
 
-    public IEnumerable<Cell<TValue>> GetNeighbors(TCoord x, TCoord y) => GetNeighbors(new Coord2D<TCoord>(x, y));
+    public IEnumerable<Cell> GetNeighbors(TCoord x, TCoord y) => GetNeighbors(new Coord2D<TCoord>(x, y));
 
     public IEnumerable<Coord2D<TCoord>> GetAllCoordinates()
     {
@@ -67,19 +106,6 @@ public class Grid<TCoord, TValue> : IGrid
             for (int x = 0; x <= Width; x++)
                 yield return new Coord2D<TCoord>(TCoord.CreateChecked(x), TCoord.CreateChecked(y));
     }
-}
-
-public class Cell<TValue>
-{
-    public IGrid Grid { get; init; }
-
-    public Cell(IGrid grid, TValue value)
-    {
-        Grid = grid;
-        Value = value;
-    }
-
-    public TValue Value { get; init; }
 }
 
 
