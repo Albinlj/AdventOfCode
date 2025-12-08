@@ -22,7 +22,7 @@ public static class Utils
     {
         var rows = source.Select(row => row.ToArray()).ToArray();
         if (rows.Length == 0) yield break;
-        
+
         var maxCols = rows.Max(row => row.Length);
         for (int col = 0; col < maxCols; col++)
         {
@@ -69,5 +69,17 @@ public static class Utils
             yield return chunk;
         }
     }
+
+    public static (T, T, T) ToTuple3<T>(this IEnumerable<T> source)
+    {
+        var arr = source.Take(3).ToArray();
+        return (arr[0], arr[1], arr[2]);
+    }
+
+    public static int Product(this IEnumerable<int> source) => source.Aggregate(1, (acc, x) => acc * x);
+    public static long Product(this IEnumerable<long> source) => source.Aggregate(1L, (acc, x) => acc * x);
+    public static double Product(this IEnumerable<double> source) => source.Aggregate(1.0, (acc, x) => acc * x);
 }
+
+
 

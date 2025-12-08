@@ -72,14 +72,14 @@ public class Grid<TCoord, TValue> : IGrid
     public Cell? GetCell(Coord2D<TCoord> coord) => Cells.GetValueOrDefault(coord);
 
     public Cell? GetCell(TCoord x, TCoord y) => GetCell(new Coord2D<TCoord>(x, y));
-    
+
     public bool TryGetCell(Coord2D<TCoord> coord, out Cell? cell)
     {
         return Cells.TryGetValue(coord, out cell);
     }
 
     public bool TryGetCell(TCoord x, TCoord y, out Cell? cell) => TryGetCell(new Coord2D<TCoord>(x, y), out cell);
-    
+
     public bool HasCell(Coord2D<TCoord> coord) => Cells.ContainsKey(coord);
     public bool HasCell(TCoord x, TCoord y) => Cells.ContainsKey(new Coord2D<TCoord>(x, y));
 
@@ -110,7 +110,7 @@ public class Grid<TCoord, TValue> : IGrid
 
 
 public class Coord2D<TCoord> : IEquatable<Coord2D<TCoord>>
-    where TCoord : IBinaryInteger<TCoord>
+    where TCoord : INumber<TCoord>
 {
     public TCoord X { get; }
     public TCoord Y { get; }
@@ -123,6 +123,8 @@ public class Coord2D<TCoord> : IEquatable<Coord2D<TCoord>>
 
     public Coord2D<TCoord> Add(TCoord dx, TCoord dy) => new(X + dx, Y + dy);
 
+    public double Distance(Coord2D<TCoord> other) => Math.Sqrt(Math.Pow(double.CreateChecked(X - other.X), 2) + Math.Pow(double.CreateChecked(Y - other.Y), 2));
+
     public bool Equals(Coord2D<TCoord>? other)
     {
         if (other == null) return false;
@@ -134,4 +136,35 @@ public class Coord2D<TCoord> : IEquatable<Coord2D<TCoord>>
     public override int GetHashCode() => HashCode.Combine(X, Y);
 
     public override string ToString() => $"({X}, {Y})";
+}
+
+public class Coord3D<TCoord> : IEquatable<Coord3D<TCoord>>
+    where TCoord : INumber<TCoord>
+{
+    public TCoord X { get; }
+    public TCoord Y { get; }
+    public TCoord Z { get; }
+
+    public Coord3D(TCoord x, TCoord y, TCoord z)
+    {
+        X = x;
+        Y = y;
+        Z = z;
+    }
+
+    public Coord3D<TCoord> Add(TCoord dx, TCoord dy, TCoord dz) => new(X + dx, Y + dy, Z + dz);
+
+    public double Distance(Coord3D<TCoord> other) => Math.Sqrt(Math.Pow(double.CreateChecked(X - other.X), 2) + Math.Pow(double.CreateChecked(Y - other.Y), 2) + Math.Pow(double.CreateChecked(Z - other.Z), 2));
+
+    public bool Equals(Coord3D<TCoord>? other)
+    {
+        if (other == null) return false;
+        return X == other.X && Y == other.Y && Z == other.Z;
+    }
+
+    public override bool Equals(object? obj) => Equals(obj as Coord3D<TCoord>);
+
+    public override int GetHashCode() => HashCode.Combine(X, Y, Z);
+
+    public override string ToString() => $"({X}, {Y}, {Z})";
 }
