@@ -18,14 +18,15 @@ public partial class Day08
 
     public double Part1(string inputfile, int maxPairs)
     {
-        var coords = Utils.ReadInputLines(inputfile).Select(line => line.Split(',').Select(int.Parse).ToArray()).Select(coord => new Coord3D<int>(coord[0], coord[1], coord[2])).ToArray();
-        var pairs = coords.SelectMany((box1, i) => coords.Skip(i + 1).Select(box2 =>
+        var coords = Utils.ReadInputLines(inputfile).Select(line => line.Split(',').Select(int.Parse).ToArray()).Select(coord => new Point3D<int>(coord[0], coord[1], coord[2])).ToArray();
+        var pairs = coords.Pairs().Select(pair =>
         {
+            var (box1, box2) = pair;
             var distance = box1.Distance(box2);
             return (box1, box2, distance);
-        })).OrderBy(pair => pair.distance).ToArray();
+        }).OrderBy(pair => pair.distance).ToArray();
 
-        var circuits = new List<HashSet<Coord3D<int>>>();
+        var circuits = new List<HashSet<Point3D<int>>>();
 
         foreach (var (box1, box2, distance) in pairs.Take(maxPairs))
         {
@@ -35,7 +36,7 @@ public partial class Day08
             switch ((subGraphA is null, subGraphB is null))
             {
                 case (true, true):
-                    circuits.Add(new HashSet<Coord3D<int>>() { box1, box2 });
+                    circuits.Add(new HashSet<Point3D<int>>() { box1, box2 });
                     break;
                 case (true, false):
                     subGraphB!.Add(box1);
@@ -55,14 +56,15 @@ public partial class Day08
 
     public double Part2(string inputfile)
     {
-        var coords = Utils.ReadInputLines(inputfile).Select(line => line.Split(',').Select(double.Parse).ToArray()).Select(coord => new Coord3D<double>(coord[0], coord[1], coord[2])).ToArray();
-        var pairs = coords.SelectMany((box1, i) => coords.Skip(i + 1).Select(box2 =>
+        var coords = Utils.ReadInputLines(inputfile).Select(line => line.Split(',').Select(double.Parse).ToArray()).Select(coord => new Point3D<double>(coord[0], coord[1], coord[2])).ToArray();
+        var pairs = coords.Pairs().Select(pair =>
         {
+            var (box1, box2) = pair;
             var distance = box1.Distance(box2);
             return (box1, box2, distance);
-        })).OrderBy(pair => pair.distance).ToArray();
+        }).OrderBy(pair => pair.distance).ToArray();
 
-        var circuits = new List<HashSet<Coord3D<double>>>();
+        var circuits = new List<HashSet<Point3D<double>>>();
 
         foreach (var (box1, box2, distance) in pairs)
         {
@@ -72,7 +74,7 @@ public partial class Day08
             switch ((subGraphA is null, subGraphB is null))
             {
                 case (true, true):
-                    circuits.Add(new HashSet<Coord3D<double>> { box1, box2 });
+                    circuits.Add(new HashSet<Point3D<double>> { box1, box2 });
                     break;
                 case (true, false):
                     subGraphB!.Add(box1);

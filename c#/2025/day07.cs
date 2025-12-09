@@ -23,7 +23,7 @@ public partial class Day07
             new Grid<int, char>.Config { FilterFunction = v => v != '.' }
         );
 
-        HashSet<Coord2D<int>> starts = [grid.GetFirstCellWithValueOrDefault('S')!.Coord];
+        HashSet<Point2D<int>> starts = [grid.GetFirstCellWithValueOrDefault('S')!.Coord];
         Dictionary<int, List<(int startY, int endY)>> rays = Enumerable.Range(0, grid.Width)
             .ToDictionary(x => x, _ => new List<(int startY, int endY)>());
 
@@ -67,8 +67,8 @@ public partial class Day07
             new Grid<int, char>.Config { FilterFunction = v => v != '.' }
         );
 
-        Dictionary<Coord2D<int>, double> cache = [];
-        double ShootRay(Coord2D<int> start)
+        Dictionary<Point2D<int>, double> cache = [];
+        double ShootRay(Point2D<int> start)
         {
             if (cache.TryGetValue(start, out var value)) return value;
             double timelines = 0;
@@ -90,6 +90,6 @@ public partial class Day07
             return cache[start] = timelines;
         }
 
-        return Enumerable.Range(0, grid.Width).Sum(x => ShootRay(new Coord2D<int>(x, grid.Height)));
+        return Enumerable.Range(0, grid.Width).Sum(x => ShootRay(new Point2D<int>(x, grid.Height)));
     }
 }

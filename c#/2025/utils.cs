@@ -79,6 +79,28 @@ public static class Utils
     public static int Product(this IEnumerable<int> source) => source.Aggregate(1, (acc, x) => acc * x);
     public static long Product(this IEnumerable<long> source) => source.Aggregate(1L, (acc, x) => acc * x);
     public static double Product(this IEnumerable<double> source) => source.Aggregate(1.0, (acc, x) => acc * x);
+
+    public static IEnumerable<(T, T)> Pairs<T>(this IEnumerable<T> source)
+    {
+        return source.SelectMany((item1, i) => source.Skip(i + 1).Select(item2 => (item1, item2)));
+    }
+
+    public static IEnumerable<IEnumerable<T>> Window<T>(this IEnumerable<T> source, int size, bool wrap = false)
+    {
+        var list = source.ToList();
+        if (list.Count == 0) yield break;
+        
+        var maxIterations = wrap ? list.Count : Math.Max(0, list.Count - size + 1);
+        for (int i = 0; i < maxIterations; i++)
+        {
+            yield return Enumerable.Range(0, size).Select(j => wrap ? list[(i + j) % list.Count] : list[i + j]);
+        }
+    }
+
+    public static bool IsBetween<T>(this T value, T min, T max) where T : IComparable<T>
+    {
+        return value.CompareTo(min) > 0 && value.CompareTo(max) < 0;
+    }
 }
 
 
