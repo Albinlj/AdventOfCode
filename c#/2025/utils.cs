@@ -4,18 +4,52 @@ public static class Utils
 {
     public static string[] ReadInputLines(string filename)
     {
-        var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-        var inputPath = Path.Combine(projectRoot, "inputs", filename);
-        return File.ReadAllLines(inputPath)
-            .Where(line => !string.IsNullOrWhiteSpace(line))
-            .ToArray();
+        // Try multiple possible locations for the project root
+        var baseDir = AppContext.BaseDirectory;
+        var possibleRoots = new[]
+        {
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..")), // RID-specific: bin/Debug/net10.0/osx-x64 -> project root
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..")),      // Normal: bin/Debug/net10.0 -> project root
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..")),            // Alternative
+            baseDir                                                           // Current directory
+        };
+        
+        foreach (var projectRoot in possibleRoots)
+        {
+            var inputPath = Path.Combine(projectRoot, "inputs", filename);
+            if (File.Exists(inputPath))
+            {
+                return File.ReadAllLines(inputPath)
+                    .Where(line => !string.IsNullOrWhiteSpace(line))
+                    .ToArray();
+            }
+        }
+        
+        throw new FileNotFoundException($"Could not find input file: {filename}");
     }
 
     public static string ReadInput(string fileName)
     {
-        var projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", ".."));
-        var inputPath = Path.Combine(projectRoot, "inputs", fileName);
-        return File.ReadAllText(inputPath).Trim();
+        // Try multiple possible locations for the project root
+        var baseDir = AppContext.BaseDirectory;
+        var possibleRoots = new[]
+        {
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..")), // RID-specific: bin/Debug/net10.0/osx-x64 -> project root
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..")),      // Normal: bin/Debug/net10.0 -> project root
+            Path.GetFullPath(Path.Combine(baseDir, "..", "..")),            // Alternative
+            baseDir                                                           // Current directory
+        };
+        
+        foreach (var projectRoot in possibleRoots)
+        {
+            var inputPath = Path.Combine(projectRoot, "inputs", fileName);
+            if (File.Exists(inputPath))
+            {
+                return File.ReadAllText(inputPath).Trim();
+            }
+        }
+        
+        throw new FileNotFoundException($"Could not find input file: {fileName}");
     }
 
     public static IEnumerable<IEnumerable<T>> Transpose<T>(this IEnumerable<IEnumerable<T>> source)
@@ -100,6 +134,28 @@ public static class Utils
     public static bool IsBetween<T>(this T value, T min, T max) where T : IComparable<T>
     {
         return value.CompareTo(min) > 0 && value.CompareTo(max) < 0;
+    }
+
+    public static IEnumerable<IEnumerable<T>> Combinations<T>(this IEnumerable<T> source)
+    {
+        var items = source.ToList();
+        var count = items.Count;
+        var total = 1L << count; // 2^count
+        
+        for (int size = 0; size <= count; size++)
+        {
+            for (long i = 0; i < total; i++)
+            {
+                var bits = Enumerable.Range(0, count)
+                    .Where(j => (i & (1L << j)) != 0)
+                    .ToList();
+                
+                if (bits.Count == size)
+                {
+                    yield return bits.Select(j => items[j]);
+                }
+            }
+        }
     }
 }
 

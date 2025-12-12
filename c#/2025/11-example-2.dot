@@ -1,0 +1,27 @@
+digraph G {
+    rankdir=LR;
+    node [shape=circle];
+    
+    svr -> aaa;
+    svr -> bbb;
+    aaa -> fft;
+    fft -> ccc;
+    bbb -> tty;
+    tty -> ccc;
+    ccc -> ddd;
+    ccc -> eee;
+    ddd -> hub;
+    hub -> fff;
+    eee -> dac;
+    dac -> fff;
+    fff -> ggg;
+    fff -> hhh;
+    ggg -> out;
+    hhh -> out;
+    
+    // Highlight terminals
+    svr [style=filled, fillcolor=lightgreen];
+    dac [style=filled, fillcolor=lightblue];
+    fft [style=filled, fillcolor=lightblue];
+    out [style=filled, fillcolor=lightgreen];
+}
