@@ -20,7 +20,6 @@ public static class Utils
             if (File.Exists(inputPath))
             {
                 return File.ReadAllLines(inputPath)
-                    .Where(line => !string.IsNullOrWhiteSpace(line))
                     .ToArray();
             }
         }
